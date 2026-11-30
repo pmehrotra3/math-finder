@@ -59,6 +59,12 @@ Lemmas can be renamed at any time (*Rename* next to a lemma's name), and every p
 
 The command line (`mathfinder prove`) runs the same steps automatically, without the workspace or projects.
 
+### Putting it online
+
+`mathfinder serve` listens only on this computer. To reach it from elsewhere, put it behind a tunnel (for example
+Cloudflare Tunnel). Anyone who can open it can make Lean run code on your computer and use your Claude account;
+to keep a copy private, set `MATHFINDER_PASSWORD` and every page needs a login.
+
 ## How the automatic search works
 
 ```mermaid

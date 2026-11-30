@@ -4,6 +4,7 @@ import json
 
 import pytest
 from fastapi.testclient import TestClient
+from starlette.websockets import WebSocketDisconnect
 
 from mathfinder import assistant, pipeline
 from mathfinder.assistant import Reply, parse_reply
@@ -459,3 +460,20 @@ def test_a_project_without_a_name_gets_one_suggested(client, monkeypatch):
     assert client.post(f"/api/projects/{project_id}/suggest-name").json() == {"name": "name for $T$"}
     monkeypatch.setattr(server.formalizer, "suggest_name", lambda theorem: "should not be asked again")
     assert client.post(f"/api/projects/{project_id}/suggest-name").json() == {"name": "name for $T$"}
+
+
+def test_with_a_password_everything_needs_a_login(client, monkeypatch):
+    monkeypatch.setenv("MATHFINDER_PASSWORD", "correct horse")
+    assert client.get("/api/projects").status_code == 401
+    assert client.get("/", follow_redirects=False).headers["location"] == "/login"
+    with pytest.raises(WebSocketDisconnect):
+        with client.websocket_connect("/ws/anything") as ws:
+            ws.receive_json()
+    assert client.post("/login", data={"password": "wrong"}).status_code == 401
+    assert client.post("/login", data={"password": "correct horse"}, follow_redirects=False).status_code == 303
+    assert client.get("/api/projects").status_code == 200  # the cookie from logging in
+
+
+def test_without_a_password_nothing_changes(client, monkeypatch):
+    monkeypatch.delenv("MATHFINDER_PASSWORD", raising=False)
+    assert client.get("/api/projects").status_code == 200

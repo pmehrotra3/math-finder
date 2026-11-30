@@ -21,6 +21,8 @@ WORKSPACE: the theorem and the tree of lemmas you build with the assistant (prov
   POST   /api/projects/{id}/notes      {notes}       → replace your hints for the prover
   WS     /ws/{id}                                    → the workspace now, then every change
 
+If MATHFINDER_PASSWORD is set, every address needs a login first (login.py).
+
 Each project is its own space: a chat on one side, the proof on the other. An open project is
 a Live object (live.py): it saves every change, runs the slow jobs and the assistant in
 background threads, and sends what happens to the open pages through the WebSocket.
@@ -34,6 +36,7 @@ from fastapi import FastAPI, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+from mathfinder.interface import login
 from mathfinder.interface.live import Live
 from mathfinder.lean.checker import statement_errors
 from mathfinder.projects import ProjectStore
@@ -42,6 +45,10 @@ from mathfinder.translation import formalize as formalizer
 
 app = FastAPI(title="Math Finder")
 STORE = ProjectStore()
+
+# With MATHFINDER_PASSWORD set (a copy reachable from the internet), everything needs a login.
+app.middleware("http")(login.require_login)
+app.add_api_route("/login", login.login_page, methods=["GET", "POST"], include_in_schema=False)
 
 
 # ---------- request bodies (pydantic checks their shape) ----------
@@ -252,6 +259,9 @@ def set_notes(project_id: str, req: Notes) -> dict:
 
 @app.websocket("/ws/{project_id}")
 async def watch(websocket: WebSocket, project_id: str) -> None:
+    if not login.websocket_allowed(websocket):
+        await websocket.close(code=4401)
+        return
     await websocket.accept()
     if project_id not in STORE.projects:
         await websocket.close(code=4404)
