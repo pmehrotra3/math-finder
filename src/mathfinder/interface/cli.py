@@ -110,7 +110,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if args.command == "serve":
-        uvicorn.run("mathfinder.interface.server:app", port=args.port)
+        uvicorn.run("mathfinder.interface.server:app", port=args.port, timeout_graceful_shutdown=5)
         return 0
 
     if args.command == "bench":
