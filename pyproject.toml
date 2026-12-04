@@ -44,6 +44,10 @@ addopts = "-m 'not llm'"
 [tool.ruff]
 cache-dir = ".venv/ruff-cache"  # keep tool caches out of the project folder
 line-length = 120
+extend-exclude = ["alphaproof/ref"]
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
+
+[tool.ruff.lint.isort]
+known-first-party = ["data", "leanenv", "model", "prep", "rl", "search", "train", "evaluate"]  # alphaproof/ scripts

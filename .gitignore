@@ -4,3 +4,8 @@ __pycache__/
 .venv/
 .lake/
 runs/
+# alphaproof/: datasets, traces, checkpoints and the training environment are not in git
+alphaproof/data/
+alphaproof/.venv-xpu/
+alphaproof/logs/
+alphaproof/runs/
