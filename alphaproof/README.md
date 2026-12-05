@@ -11,7 +11,7 @@ autoregressive one? The same network can be trained either way
 ([Diffusion-Proof](https://arxiv.org/abs/2606.19315) found diffusion ahead for whole-proof
 writing, without search or RL; here it sits inside both).
 
-Status: every part runs end to end and is tested on small models. No full-size result yet;
+Status: every part runs end to end. First results for pretraining are in; RL results are not yet;
 numbers go in [Results](#results) as they come.
 
 ## How it works
@@ -96,7 +96,22 @@ Data files for `data/raw/`:
 
 ## Results
 
-None at full size yet.
+Pretraining only (no RL yet). 14M parameters (`--dim 384 --layers 6`), 15,000 updates, about
+4.5 hours each on an Intel integrated GPU. Search: 64 simulations, 8 tactics sampled per expansion.
+
+| Policy | Held-out `test` (200 problems) | miniF2F-valid (244) |
+|---|---|---|
+| Autoregressive | 167 (83.5%) | 119 (48.8%) |
+| Diffusion | 111 (55.5%) | 77 (31.6%) |
+
+- Every miniF2F proof counted was also compiled on its own with plain `lake env lean`, outside
+  the checker used during search.
+- Diffusion proved one miniF2F problem that autoregressive missed in the main run; autoregressive
+  proved 43 that diffusion missed. Diffusion's proofs are mostly one step (49 of 75); autoregressive finds
+  proofs up to 20 steps. So in this setting (one tactic per action, small model) the diffusion
+  policy is clearly worse.
+- 2 of the 244 miniF2F-valid statements do not compile on current Mathlib and count as failures.
+- One seed each; a sampled 200 of the 1,455 held-out problems.
 
 ## Related work
 

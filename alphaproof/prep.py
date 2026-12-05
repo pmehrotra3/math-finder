@@ -68,6 +68,14 @@ def key(statement: str) -> str:
     return re.sub(r"\s+", "", body)
 
 
+def uncomment(statement: str) -> str:
+    """The miniF2F source has some statements commented out (they failed on an older Lean)."""
+    lines = statement.split("\n")
+    if not all(line.startswith("--") for line in lines):
+        return statement
+    return "\n".join(line[3:] for line in lines if not line.startswith("-- Error"))
+
+
 def main() -> None:
     records = []
     for line in open(RAW / "deepseek_prover_v1.jsonl"):
@@ -84,7 +92,7 @@ def main() -> None:
     for split in ("valid", "test"):
         for line in open(RAW / f"minif2f_{split}.jsonl"):
             row = json.loads(line)
-            statement = modernize(row["formal_statement"].strip())
+            statement = modernize(uncomment(row["formal_statement"].strip()))
             statement = re.sub(r":=\s*(by\s*)?sorry\s*$", "", statement).rstrip() + " := by"
             minif2f.append({"id": row["id"], "split": split, "statement": statement})
     banned = {key(m["statement"]) for m in minif2f}

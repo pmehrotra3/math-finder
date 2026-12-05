@@ -12,3 +12,7 @@ done
 for kind in ar diffusion; do
   [ -f runs/$kind/eval_minif2f-valid_64.json ] || $PY evaluate.py runs/$kind/model.pt --set minif2f-valid
 done
+# RL from the better pretrained policy, then the same evaluation again
+$PY rl.py --init runs/ar/model.pt --name ar_rl
+[ -f runs/ar_rl/eval_minif2f-valid_64.json ] || $PY evaluate.py runs/ar_rl/model.pt --set minif2f-valid
+[ -f runs/ar_rl/eval_test_64.json ] || $PY evaluate.py runs/ar_rl/model.pt --set test --limit 200
